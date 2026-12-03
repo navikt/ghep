@@ -927,6 +927,10 @@ teams:
           - opened
   toi:
     commits: "#team-toi-ghep"
+      config:
+        branches:
+          - main
+          - master
     issues: "#team-toi-ghep"
     pulls: "#team-toi-ghep"
     workflows: "#team-toi-ghep"
