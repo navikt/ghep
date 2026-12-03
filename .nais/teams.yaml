@@ -926,12 +926,23 @@ teams:
           - ready_for_review
           - opened
   toi:
-    commits: "#team-toi-ghep"
-    issues: "#team-toi-ghep"
-    pulls: "#team-toi-ghep"
-    workflows: "#team-toi-ghep"
-    releases: "#team-toi-ghep"
-    security: "#team-toi-ghep"
-    config:
-      security:
-        severityFilter: "critical"
+    sources:
+      - source: commits
+        channel: "#team-toi-ghep"
+        config:
+          branches:
+            - main
+            - master
+      - source: issues
+        channel: "#team-toi-ghep"
+      - source: pulls
+        channel: "#team-toi-ghep"
+      - source: workflows
+        channel: "#team-toi-ghep"
+      - source: releases
+        channel: "#team-toi-ghep"
+      - source: security
+        channel: "#team-toi-ghep"
+        config:
+          security:
+            severityFilter: "critical"
