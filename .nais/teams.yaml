@@ -938,7 +938,7 @@ teams:
       - source: pulls
         channel: "#team-toi-ghep"
       - source: pulls
-        channel: "#team-toi-bots-open-pr"
+        channel: "#team-toi-github-bots-pr"
         config:
           pulls:
             onlyBots: true
