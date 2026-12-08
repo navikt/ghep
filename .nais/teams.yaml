@@ -940,15 +940,17 @@ teams:
       - source: pulls
         channel: "#team-toi-bots-open-pr"
         config:
-          onlyBots: true
-          ignoreDrafts: true
+          pulls:
+            onlyBots: true
+            ignoreDrafts: true
       - source: workflows
         channel: "#team-toi-github-failing-workflows"
         config:
-          branches:
-            - main
-            - master
-          ignoreBots: false
+          workflows:
+            branches:
+              - main
+              - master
+            ignoreBots: false
       - source: releases
         channel: "#team-toi-ghep"
       - source: security
