@@ -946,11 +946,10 @@ teams:
       - source: workflows
         channel: "#team-toi-github-failing-workflows"
         config:
-          workflows:
-            branches:
-              - main
-              - master
-            ignoreBots: false
+          branches:
+            - main
+            - master
+          ignoreBots: false
       - source: releases
         channel: "#team-toi-ghep"
       - source: security
