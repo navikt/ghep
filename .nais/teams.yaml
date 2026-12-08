@@ -937,8 +937,18 @@ teams:
         channel: "#team-toi-ghep"
       - source: pulls
         channel: "#team-toi-ghep"
+      - source: pulls
+        channel: "#team-toi-github-bots-pr"
+        config:
+          pulls:
+            onlyBots: true
+            ignoreDrafts: true
       - source: workflows
-        channel: "#team-toi-ghep"
+        channel: "#team-toi-github-failing-workflows"
+        config:
+          branches:
+            - main
+            - master
       - source: releases
         channel: "#team-toi-ghep"
       - source: security
