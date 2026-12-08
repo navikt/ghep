@@ -949,7 +949,6 @@ teams:
           branches:
             - main
             - master
-          ignoreBots: false
       - source: releases
         channel: "#team-toi-ghep"
       - source: security
