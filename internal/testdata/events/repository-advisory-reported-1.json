@@ -1,0 +1,32 @@
+{
+  "action": "reported",
+  "repository_advisory": {
+    "ghsa_id": "GHSA-m2qf-f5cx-vv6m",
+    "cve_id": null,
+    "summary": "Reflected XSS on the status page",
+    "description": "The status page reflects the `?error=` query parameter without escaping, allowing script injection.\n\nSubmitted via private vulnerability reporting.",
+    "identifiers": [
+      {
+        "value": "GHSA-m2qf-f5cx-vv6m",
+        "type": "GHSA"
+      }
+    ],
+    "references": [],
+    "html_url": "https://github.com/navikt/ghep/security/advisories/GHSA-m2qf-f5cx-vv6m",
+    "published_at": null,
+    "updated_at": "2025-12-08T08:30:00Z",
+    "withdrawn_at": null,
+    "vulnerabilities": []
+  },
+  "repository": {
+    "name": "ghep",
+    "full_name": "navikt/ghep",
+    "html_url": "https://github.com/navikt/ghep",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "friendly-researcher",
+    "type": "User",
+    "html_url": "https://github.com/friendly-researcher"
+  }
+}

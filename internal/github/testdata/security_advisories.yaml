@@ -1,0 +1,7 @@
+security-advisories:
+  channel: "#org-security"
+  severity_filter: high
+
+teams:
+  nada:
+    commits: "#nada-test"

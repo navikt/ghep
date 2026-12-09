@@ -32,9 +32,10 @@ type Client struct {
 
 	ExternalContributorsChannel string
 	SubscribeToOrg              bool
+	SecurityAdvisories          *github.SecurityAdvisoriesConfig
 }
 
-func New(log *slog.Logger, db *gensql.Queries, events events.Handler, teamConfig map[string]github.Team, webhookSecret, externalContributorsChannel string, subscribeToOrg bool) Client {
+func New(log *slog.Logger, db *gensql.Queries, events events.Handler, teamConfig map[string]github.Team, webhookSecret, externalContributorsChannel string, subscribeToOrg bool, securityAdvisories *github.SecurityAdvisoriesConfig) Client {
 	return Client{
 		log:           log,
 		db:            db,
@@ -45,6 +46,7 @@ func New(log *slog.Logger, db *gensql.Queries, events events.Handler, teamConfig
 
 		ExternalContributorsChannel: externalContributorsChannel,
 		SubscribeToOrg:              subscribeToOrg,
+		SecurityAdvisories:          securityAdvisories,
 	}
 }
 
@@ -118,9 +120,23 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Global security advisories are not interesting for the teams
-	// https://docs.github.com/en/webhooks/webhook-events-and-payloads#security_advisory
+	// Global security advisories have no repository, so they cannot be routed
+	// to a team. They go to the org-wide security advisories channel instead.
 	if event.SecurityAdvisory != nil {
+		if c.SecurityAdvisories == nil {
+			fmt.Fprintf(w, "Security advisories channel is not configured\n")
+			return
+		}
+
+		log := log.With("ghsa", event.SecurityAdvisory.GHSAID, "action", event.Action)
+		if err := c.handleSecurityAdvisory(r.Context(), log, event); err != nil {
+			log.Error("Handling security advisory", "error", err)
+			http.Error(w, "Error handling security advisory", http.StatusInternalServerError)
+			c.metrics.eventsHandledFailedTotal.Inc()
+			return
+		}
+
+		c.metrics.eventsHandledTotal.Inc()
 		fmt.Fprintf(w, "Security advisory event handled for org\n")
 		return
 	}
@@ -205,6 +221,21 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(teams) == 0 {
+		if event.RepositoryAdvisory != nil && c.SecurityAdvisories != nil {
+			log := log.With("repository", event.GetRepositoryName(), "repository_ghsa", event.RepositoryAdvisory.GHSAID, "action", event.Action)
+			log.Info("Repository advisory not owned by any team, sending to security advisories channel")
+			if err := c.handleSecurityAdvisory(r.Context(), log, event); err != nil {
+				log.Error("Handling repository advisory", "error", err)
+				http.Error(w, "Error handling repository advisory", http.StatusInternalServerError)
+				c.metrics.eventsHandledFailedTotal.Inc()
+				return
+			}
+
+			c.metrics.eventsHandledTotal.Inc()
+			fmt.Fprintf(w, "Repository advisory event handled for org\n")
+			return
+		}
+
 		fmt.Fprintf(w, "Event is not tied to a team using Ghep\n")
 		return
 	}
@@ -229,6 +260,26 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		fmt.Fprintf(w, "Event handled for team %s\n", html.EscapeString(teams[0]))
 	}
+}
+
+// handleSecurityAdvisory routes an advisory that has no owning team (global
+// advisories, or repository advisories for repos no team owns) to the org-wide
+// security advisories channel, using its severity filter.
+func (c *Client) handleSecurityAdvisory(ctx context.Context, log *slog.Logger, event github.Event) error {
+	team := github.Team{
+		Name: github.TeamNameSecurityAdvisories,
+		Sources: []github.Source{
+			{
+				SourceType: "security",
+				Channel:    c.SecurityAdvisories.Channel,
+				Config: github.SourceConfig{
+					Security: github.Security{SeverityFilter: c.SecurityAdvisories.SeverityFilter},
+				},
+			},
+		},
+	}
+
+	return c.events.Handle(ctx, log, team, event)
 }
 
 func (c *Client) isAnExternalContributorEvent(ctx context.Context, event github.Event) (bool, error) {

@@ -1,0 +1,14 @@
+{
+  "channel": "#test",
+  "text": "A <https://github.com/navikt/ghep/security/advisories/GHSA-jj4w-8q4h-x4vf|security advisory> was just published for <https://github.com/navikt/ghep|ghep>.",
+  "attachments": [
+    {
+      "text": "*Prototype pollution in ghep manifest parsing*\nA prototype pollution vulnerability in the teams manifest parser allows an attacker to inject arbitrary configuration.\n\nUpgrade to the latest release to fix the issue.",
+      "color": "#bc4c00",
+      "footer": "<https://github.com/navikt/ghep|ghep>",
+      "footer_icon": "https://slack-imgs.com/?c=1&o1=wi32.he32.si&url=https%3A%2F%2Fslack.github.com%2Fstatic%2Fimg%2Ffavicon-neutral.png"
+    }
+  ],
+  "unfurl_links": false,
+  "unfurl_media": false
+}

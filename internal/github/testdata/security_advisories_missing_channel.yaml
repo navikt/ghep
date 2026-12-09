@@ -1,0 +1,6 @@
+security-advisories:
+  severity_filter: high
+
+teams:
+  nada:
+    commits: "#nada-test"

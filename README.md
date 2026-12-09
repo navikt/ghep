@@ -256,6 +256,28 @@ teams:
 
 - `severityFilter` - Filtrer ut sikkerhetshendelser som har _lavere_ alvorlighetsgrad enn spesifisert
 
+### Sikkerhetsadvarsler for hele organisasjonen (security-advisories)
+
+Ghep kan sende globale sikkerhetsadvarsler fra [GitHub Advisory Database](https://github.com/advisories) til en felles kanal.
+
+I tillegg rutes repository-advarsler (`github.com/navikt/repo/security/advisories`) til teamet som eier repoet, med teamets egen `severityFilter`.
+Er det ingen eier for et repo blir advarselen sendt til den samme felleskanalen som de globale.
+
+``` yaml
+security-advisories:
+  channel: "#nav-security"
+  severity_filter: high  # valgfri
+```
+
+- `channel` - Slack-kanalen globale sikkerhetsadvarsler, og repository-advarsler uten en eier, skal sendes til
+- `severity_filter` - Filtrer ut advarsler under angitt alvorlighetsgrad (`low`, `medium`, `high`, `critical`)
+
+For globale advarsler sendes kun `published` og `withdrawn`.
+For repository-advarsler sendes `published` og `reported` (private sårbarhetsrapporteringer).
+Advarsler som mangler alvorlighetsgrad behandles som `high`, og blir derfor aldri filtrert bort.
+
+Merk: Repository-advarsler krever at GitHub App-en har `Repository security advisories`-tilgang og abonnerer på `repository_advisory`-hendelsen.
+
 ### Ukentlig PR-oversikt (pr-digest)
 
 Ghep kan sende en ukentlig melding til en Slack-kanal med en oversikt over åpne pull requests for teamets repoer.

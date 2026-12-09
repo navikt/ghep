@@ -15,6 +15,9 @@ data:
       - login: Kyrremann
       - login: tronghn
 
+    security-advisories:
+      channel: "#nais-github-security"
+
     teams:
       nais:
         commits: "#nais-commits"

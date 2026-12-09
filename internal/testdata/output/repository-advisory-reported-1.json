@@ -1,0 +1,14 @@
+{
+  "channel": "#test",
+  "text": "A <https://github.com/navikt/ghep/security/advisories/GHSA-m2qf-f5cx-vv6m|private vulnerability report> was just submitted for <https://github.com/navikt/ghep|ghep>.",
+  "attachments": [
+    {
+      "text": "*Reflected XSS on the status page*\nThe status page reflects the `?error=` query parameter without escaping, allowing script injection.\n\nSubmitted via private vulnerability reporting.",
+      "color": "#bc4c00",
+      "footer": "<https://github.com/navikt/ghep|ghep>",
+      "footer_icon": "https://slack-imgs.com/?c=1&o1=wi32.he32.si&url=https%3A%2F%2Fslack.github.com%2Fstatic%2Fimg%2Ffavicon-neutral.png"
+    }
+  ],
+  "unfurl_links": false,
+  "unfurl_media": false
+}

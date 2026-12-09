@@ -191,7 +191,7 @@ func TestParseTeamConfig(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, _, err := ParseTeamConfig(test.path)
+			got, _, _, err := ParseTeamConfig(test.path)
 			if err != nil {
 				t.Error(err)
 			}
@@ -200,5 +200,32 @@ func TestParseTeamConfig(t *testing.T) {
 				t.Errorf("parseTeamConfig mismatch (-want +got):\n%s", diff)
 			}
 		})
+	}
+}
+
+func TestParseTeamConfigSecurityAdvisories(t *testing.T) {
+	_, _, securityAdvisories, err := ParseTeamConfig("testdata/security_advisories.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := &SecurityAdvisoriesConfig{
+		Channel:        "#org-security",
+		SeverityFilter: "high",
+	}
+	if diff := cmp.Diff(want, securityAdvisories); diff != "" {
+		t.Errorf("securityAdvisories mismatch (-want +got):\n%s", diff)
+	}
+
+	_, _, securityAdvisories, err = ParseTeamConfig("testdata/minimal.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if securityAdvisories != nil {
+		t.Errorf("expected securityAdvisories to be nil, got %+v", securityAdvisories)
+	}
+
+	if _, _, _, err := ParseTeamConfig("testdata/security_advisories_missing_channel.yaml"); err == nil {
+		t.Error("expected error for missing security-advisories.channel, got nil")
 	}
 }

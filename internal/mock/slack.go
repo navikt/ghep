@@ -13,6 +13,7 @@ type Slack struct {
 	Messages        int
 	Reactions       int
 	UpdatedMessages int
+	Channels        []string
 }
 
 func (s *Slack) Ensure(t *testing.T, eventType github.EventType, messages, reactions, updatedMessages int) {
@@ -64,6 +65,7 @@ func (s *Slack) PostMessage(payload []byte) (slack.MessageResponse, error) {
 	}
 
 	s.Messages += 1
+	s.Channels = append(s.Channels, message.Channel)
 	return slack.MessageResponse{Channel: message.Channel}, nil
 }
 

@@ -14,7 +14,7 @@ import (
 	"github.com/navikt/ghep/internal/sql/gensql"
 )
 
-func Run(ctx context.Context, log *slog.Logger, db *gensql.Queries, teamConfig map[string]github.Team, githubClient github.Client, slackAPI slack.Client, subscribeToOrg bool) error {
+func Run(ctx context.Context, log *slog.Logger, db *gensql.Queries, teamConfig map[string]github.Team, githubClient github.Client, slackAPI slack.Client, subscribeToOrg bool, securityAdvisories *github.SecurityAdvisoriesConfig) error {
 	log.Info("Starting Ghep", "org", os.Getenv("GITHUB_ORG"))
 
 	webhookSecret := os.Getenv("GITHUB_WEBHOOK_SECRET")
@@ -45,6 +45,7 @@ func Run(ctx context.Context, log *slog.Logger, db *gensql.Queries, teamConfig m
 		webhookSecret,
 		os.Getenv("EXTERNAL_CONTRIBUTORS_CHANNEL"),
 		subscribeToOrg,
+		securityAdvisories,
 	)
 
 	addr := os.Getenv("SERVER_ADDR")

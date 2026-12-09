@@ -1,0 +1,49 @@
+{
+  "action": "published",
+  "repository_advisory": {
+    "ghsa_id": "GHSA-jj4w-8q4h-x4vf",
+    "cve_id": null,
+    "summary": "Prototype pollution in ghep manifest parsing",
+    "description": "A prototype pollution vulnerability in the teams manifest parser allows an attacker to inject arbitrary configuration.\n\nUpgrade to the latest release to fix the issue.",
+    "severity": "high",
+    "identifiers": [
+      {
+        "value": "GHSA-jj4w-8q4h-x4vf",
+        "type": "GHSA"
+      }
+    ],
+    "references": [
+      {
+        "url": "https://github.com/navikt/ghep/security/advisories/GHSA-jj4w-8q4h-x4vf"
+      }
+    ],
+    "html_url": "https://github.com/navikt/ghep/security/advisories/GHSA-jj4w-8q4h-x4vf",
+    "published_at": "2025-11-20T10:15:30Z",
+    "updated_at": "2025-11-20T10:15:30Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "go",
+          "name": "github.com/navikt/ghep"
+        },
+        "severity": "high",
+        "vulnerable_version_range": "< 1.2.3",
+        "first_patched_version": {
+          "identifier": "1.2.3"
+        }
+      }
+    ]
+  },
+  "repository": {
+    "name": "ghep",
+    "full_name": "navikt/ghep",
+    "html_url": "https://github.com/navikt/ghep",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "Kyrremann",
+    "type": "User",
+    "html_url": "https://github.com/Kyrremann"
+  }
+}

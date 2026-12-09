@@ -27,6 +27,7 @@ const (
 	TypeRelease
 	TypeRepositoryRenamed
 	TypeRepositoryPublic
+	TypeRepositoryAdvisory
 	TypeSecurityAdvisory
 	TypeSecretScanningAlert
 	TypeTeam
@@ -245,6 +246,7 @@ type Membership struct {
 }
 
 type SecurityAdvisory struct {
+	GHSAID      string `json:"ghsa_id"`
 	CVEID       string `json:"cve_id"`
 	Summary     string `json:"summary"`
 	Description string `json:"description"`
@@ -255,7 +257,30 @@ type SecurityAdvisory struct {
 }
 
 func (s SecurityAdvisory) SeverityType() SeverityType {
+	// Missing severity fails open: treat as high so filters don't hide it.
+	if s.Severity == "" {
+		return SeverityHigh
+	}
+
 	return AsSeverityType(s.Severity)
+}
+
+type RepositoryAdvisory struct {
+	GHSAID      string `json:"ghsa_id"`
+	CVEID       string `json:"cve_id"`
+	Summary     string `json:"summary"`
+	Description string `json:"description"`
+	Severity    string `json:"severity"`
+	URL         string `json:"html_url"`
+}
+
+func (r RepositoryAdvisory) SeverityType() SeverityType {
+	// Missing severity fails open: treat as high so filters don't hide it.
+	if r.Severity == "" {
+		return SeverityHigh
+	}
+
+	return AsSeverityType(r.Severity)
 }
 
 type FailedJob struct {
@@ -345,25 +370,26 @@ func (e Event) IsCodeQLWorkflow() bool {
 }
 
 type Event struct {
-	Action              string            `json:"action"`
-	Alert               *Alert            `json:"alert"`
-	Ref                 string            `json:"ref"`
-	After               string            `json:"after"`
-	Repository          *Repository       `json:"repository"`
-	Changes             *Changes          `json:"changes"`
-	Commits             []Commit          `json:"commits"`
-	Compare             string            `json:"compare"`
-	Issue               *Issue            `json:"issue"`
-	PullRequest         *Issue            `json:"pull_request"`
-	Release             *Release          `json:"release"`
-	RepositoriesRemoved []Repository      `json:"repositories_removed"`
-	Review              *Review           `json:"review"`
-	Sender              User              `json:"sender"`
-	Team                *TeamEvent        `json:"team"`
-	Member              User              `json:"member"`
-	Membership          Membership        `json:"membership"`
-	SecurityAdvisory    *SecurityAdvisory `json:"security_advisory"`
-	Workflow            *Workflow         `json:"workflow_run"`
+	Action              string              `json:"action"`
+	Alert               *Alert              `json:"alert"`
+	Ref                 string              `json:"ref"`
+	After               string              `json:"after"`
+	Repository          *Repository         `json:"repository"`
+	Changes             *Changes            `json:"changes"`
+	Commits             []Commit            `json:"commits"`
+	Compare             string              `json:"compare"`
+	Issue               *Issue              `json:"issue"`
+	PullRequest         *Issue              `json:"pull_request"`
+	Release             *Release            `json:"release"`
+	RepositoriesRemoved []Repository        `json:"repositories_removed"`
+	RepositoryAdvisory  *RepositoryAdvisory `json:"repository_advisory"`
+	Review              *Review             `json:"review"`
+	Sender              User                `json:"sender"`
+	Team                *TeamEvent          `json:"team"`
+	Member              User                `json:"member"`
+	Membership          Membership          `json:"membership"`
+	SecurityAdvisory    *SecurityAdvisory   `json:"security_advisory"`
+	Workflow            *Workflow           `json:"workflow_run"`
 }
 
 func (e Event) GetEventType() EventType {
@@ -379,6 +405,8 @@ func (e Event) GetEventType() EventType {
 		}
 	} else if e.SecurityAdvisory != nil {
 		return TypeSecurityAdvisory
+	} else if e.RepositoryAdvisory != nil {
+		return TypeRepositoryAdvisory
 	} else if e.Issue != nil {
 		return TypeIssue
 	} else if e.Review != nil {

@@ -17,16 +17,17 @@ func _() {
 	_ = x[TypeRelease-7]
 	_ = x[TypeRepositoryRenamed-8]
 	_ = x[TypeRepositoryPublic-9]
-	_ = x[TypeSecurityAdvisory-10]
-	_ = x[TypeSecretScanningAlert-11]
-	_ = x[TypeTeam-12]
-	_ = x[TypeWorkflow-13]
-	_ = x[TypeUnknown-14]
+	_ = x[TypeRepositoryAdvisory-10]
+	_ = x[TypeSecurityAdvisory-11]
+	_ = x[TypeSecretScanningAlert-12]
+	_ = x[TypeTeam-13]
+	_ = x[TypeWorkflow-14]
+	_ = x[TypeUnknown-15]
 }
 
-const _EventType_name = "TypeCommitTypeCodeScanningAlertTypeDependabotAlertTypeIssueTypePullRequestTypePullRequestReviewTypeReleaseTypeRepositoryRenamedTypeRepositoryPublicTypeSecurityAdvisoryTypeSecretScanningAlertTypeTeamTypeWorkflowTypeUnknown"
+const _EventType_name = "TypeCommitTypeCodeScanningAlertTypeDependabotAlertTypeIssueTypePullRequestTypePullRequestReviewTypeReleaseTypeRepositoryRenamedTypeRepositoryPublicTypeRepositoryAdvisoryTypeSecurityAdvisoryTypeSecretScanningAlertTypeTeamTypeWorkflowTypeUnknown"
 
-var _EventType_index = [...]uint8{0, 10, 31, 50, 59, 74, 95, 106, 127, 147, 167, 190, 198, 210, 221}
+var _EventType_index = [...]uint8{0, 10, 31, 50, 59, 74, 95, 106, 127, 147, 169, 189, 212, 220, 232, 243}
 
 func (i EventType) String() string {
 	idx := int(i) - 1
