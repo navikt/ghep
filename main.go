@@ -23,7 +23,7 @@ func main() {
 	}
 
 	log.Info("Parsing team configuration")
-	teamConfig, personalDigestUsers, securityAdvisories, err := github.ParseTeamConfig(os.Getenv("REPOS_CONFIG_FILE_PATH"))
+	teamConfig, personalDigestUsers, orgConfig, err := github.ParseTeamConfig(os.Getenv("REPOS_CONFIG_FILE_PATH"))
 	if err != nil {
 		log.Error("Parsing team config", "error", err)
 		os.Exit(1)
@@ -54,7 +54,7 @@ func main() {
 	go ghep.RunLeaderSchedulers(ctx, log.With("component", "schedulers"), db, teamConfig, githubClient, slackClient, personalDigestUsers)
 
 	glog := log.With("component", "ghep")
-	if err := ghep.Run(ctx, glog, db, teamConfig, githubClient, slackClient, subscribeToOrg, securityAdvisories); err != nil {
+	if err := ghep.Run(ctx, glog, db, teamConfig, githubClient, slackClient, subscribeToOrg, orgConfig); err != nil {
 		glog.Error("Running Ghep", "error", err)
 		os.Exit(1)
 	}

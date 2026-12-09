@@ -35,7 +35,7 @@ type Client struct {
 	SecurityAdvisories          *github.SecurityAdvisoriesConfig
 }
 
-func New(log *slog.Logger, db *gensql.Queries, events events.Handler, teamConfig map[string]github.Team, webhookSecret, externalContributorsChannel string, subscribeToOrg bool, securityAdvisories *github.SecurityAdvisoriesConfig) Client {
+func New(log *slog.Logger, db *gensql.Queries, events events.Handler, teamConfig map[string]github.Team, webhookSecret string, subscribeToOrg bool, orgConfig github.OrgConfig) Client {
 	return Client{
 		log:           log,
 		db:            db,
@@ -44,9 +44,9 @@ func New(log *slog.Logger, db *gensql.Queries, events events.Handler, teamConfig
 		teamConfig:    teamConfig,
 		webhookSecret: webhookSecret,
 
-		ExternalContributorsChannel: externalContributorsChannel,
+		ExternalContributorsChannel: orgConfig.ExternalContributorsChannel,
 		SubscribeToOrg:              subscribeToOrg,
-		SecurityAdvisories:          securityAdvisories,
+		SecurityAdvisories:          orgConfig.SecurityAdvisories,
 	}
 }
 

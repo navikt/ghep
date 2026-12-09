@@ -48,7 +48,7 @@ func advisoryTestClient(t *testing.T, pool pgxmock.PgxPoolIface, slackClient *mo
 	}
 
 	handler := events.NewHandler(&mock.Database{}, slackClient, teamConfig)
-	return New(slog.Default(), gensql.New(pool), handler, teamConfig, "test-secret", "", false, securityAdvisories)
+	return New(slog.Default(), gensql.New(pool), handler, teamConfig, "test-secret", false, github.OrgConfig{SecurityAdvisories: securityAdvisories})
 }
 
 func TestGlobalSecurityAdvisoryRouting(t *testing.T) {

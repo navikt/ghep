@@ -124,6 +124,10 @@ type SecurityAdvisoriesConfig struct {
 	SeverityFilter string `yaml:"severity_filter"`
 }
 
+type ExternalContributorsConfig struct {
+	Channel string `yaml:"channel"`
+}
+
 func TitleCaseSlug(slug string) string {
 	words := strings.Split(slug, "-")
 	for i, w := range words {
@@ -262,15 +266,21 @@ func fetchRepositories(teamURL, bearerToken string, blocklist []string, ignoreFo
 }
 
 type teamsFile struct {
-	PersonalDigest     []PersonalDigestUserEntry `yaml:"personal-digest"`
-	SecurityAdvisories *SecurityAdvisoriesConfig `yaml:"security-advisories"`
-	Teams              map[string]Team           `yaml:"teams"`
+	PersonalDigest       []PersonalDigestUserEntry   `yaml:"personal-digest"`
+	ExternalContributors *ExternalContributorsConfig `yaml:"external-contributors"`
+	SecurityAdvisories   *SecurityAdvisoriesConfig   `yaml:"security-advisories"`
+	Teams                map[string]Team             `yaml:"teams"`
 }
 
-func ParseTeamConfig(path string) (map[string]Team, []PersonalDigestUserEntry, *SecurityAdvisoriesConfig, error) {
+type OrgConfig struct {
+	ExternalContributorsChannel string
+	SecurityAdvisories          *SecurityAdvisoriesConfig
+}
+
+func ParseTeamConfig(path string) (map[string]Team, []PersonalDigestUserEntry, OrgConfig, error) {
 	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, OrgConfig{}, err
 	}
 	defer file.Close()
 
@@ -278,17 +288,28 @@ func ParseTeamConfig(path string) (map[string]Team, []PersonalDigestUserEntry, *
 	decoder := yaml.NewDecoder(file)
 	decoder.KnownFields(true)
 	if err := decoder.Decode(&tf); err != nil {
-		return nil, nil, nil, fmt.Errorf("decoding team config: %v", err)
+		return nil, nil, OrgConfig{}, fmt.Errorf("decoding team config: %v", err)
 	}
 
 	for i := range tf.PersonalDigest {
 		if err := applyPersonalDigestDefaults(&tf.PersonalDigest[i]); err != nil {
-			return nil, nil, nil, fmt.Errorf("personal-digest: user %q: %w", tf.PersonalDigest[i].Login, err)
+			return nil, nil, OrgConfig{}, fmt.Errorf("personal-digest: user %q: %w", tf.PersonalDigest[i].Login, err)
 		}
 	}
 
 	if tf.SecurityAdvisories != nil && tf.SecurityAdvisories.Channel == "" {
-		return nil, nil, nil, fmt.Errorf("security-advisories.channel is required")
+		return nil, nil, OrgConfig{}, fmt.Errorf("security-advisories.channel is required")
+	}
+
+	if tf.ExternalContributors != nil && tf.ExternalContributors.Channel == "" {
+		return nil, nil, OrgConfig{}, fmt.Errorf("external-contributors.channel is required")
+	}
+
+	orgConfig := OrgConfig{
+		SecurityAdvisories: tf.SecurityAdvisories,
+	}
+	if tf.ExternalContributors != nil {
+		orgConfig.ExternalContributorsChannel = tf.ExternalContributors.Channel
 	}
 
 	validSourceTypes := map[string]bool{
@@ -306,19 +327,19 @@ func ParseTeamConfig(path string) (map[string]Team, []PersonalDigestUserEntry, *
 
 		for _, s := range team.Sources {
 			if !validSourceTypes[s.SourceType] {
-				return nil, nil, nil, fmt.Errorf("team %s: invalid source type %q", name, s.SourceType)
+				return nil, nil, OrgConfig{}, fmt.Errorf("team %s: invalid source type %q", name, s.SourceType)
 			}
 		}
 
 		if team.PullRequestDigest != nil {
 			if err := validateDigestConfig(name, team.PullRequestDigest); err != nil {
-				return nil, nil, nil, err
+				return nil, nil, OrgConfig{}, err
 			}
 		}
 
 		if team.SecurityDigest != nil {
 			if err := validateSecurityDigestConfig(name, team.SecurityDigest); err != nil {
-				return nil, nil, nil, err
+				return nil, nil, OrgConfig{}, err
 			}
 		}
 
@@ -328,7 +349,7 @@ func ParseTeamConfig(path string) (map[string]Team, []PersonalDigestUserEntry, *
 		teams[name] = team
 	}
 
-	return teams, tf.PersonalDigest, tf.SecurityAdvisories, nil
+	return teams, tf.PersonalDigest, orgConfig, nil
 }
 
 var validWeekdays = []string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}

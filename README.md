@@ -176,6 +176,13 @@ teams:
 - `externalContributorsChannel` - Issues og pull requests fra brukere som ikke er i teamet ditt vil havne i en egen kanal
 - `pingSlackUsers`- Pinger Slack-brukere som er tildelt issues eller pull requests
 
+Vil du ha én felles kanal for eksterne bidragsytere uavhengig av team, kan du sette `external-contributors` på toppnivå i config-filen (ved siden av `security-advisories`):
+
+``` yaml
+external-contributors:
+  channel: "#github-eksterne-bidragsytere"
+```
+
 #### Source configuration
 
 Dette er konfigurasjon som settes per source:

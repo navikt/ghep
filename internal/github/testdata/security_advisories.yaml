@@ -2,6 +2,9 @@ security-advisories:
   channel: "#org-security"
   severity_filter: high
 
+external-contributors:
+  channel: "#external-global"
+
 teams:
   nada:
     commits: "#nada-test"

@@ -1,0 +1,5 @@
+external-contributors: {}
+
+teams:
+  nada:
+    commits: "#nada-test"

@@ -203,29 +203,36 @@ func TestParseTeamConfig(t *testing.T) {
 	}
 }
 
-func TestParseTeamConfigSecurityAdvisories(t *testing.T) {
-	_, _, securityAdvisories, err := ParseTeamConfig("testdata/security_advisories.yaml")
+func TestParseTeamConfigOrgConfig(t *testing.T) {
+	_, _, orgConfig, err := ParseTeamConfig("testdata/security_advisories.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	want := &SecurityAdvisoriesConfig{
-		Channel:        "#org-security",
-		SeverityFilter: "high",
+	want := OrgConfig{
+		ExternalContributorsChannel: "#external-global",
+		SecurityAdvisories: &SecurityAdvisoriesConfig{
+			Channel:        "#org-security",
+			SeverityFilter: "high",
+		},
 	}
-	if diff := cmp.Diff(want, securityAdvisories); diff != "" {
-		t.Errorf("securityAdvisories mismatch (-want +got):\n%s", diff)
+	if diff := cmp.Diff(want, orgConfig); diff != "" {
+		t.Errorf("orgConfig mismatch (-want +got):\n%s", diff)
 	}
 
-	_, _, securityAdvisories, err = ParseTeamConfig("testdata/minimal.yaml")
+	_, _, orgConfig, err = ParseTeamConfig("testdata/minimal.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if securityAdvisories != nil {
-		t.Errorf("expected securityAdvisories to be nil, got %+v", securityAdvisories)
+	if diff := cmp.Diff(OrgConfig{}, orgConfig); diff != "" {
+		t.Errorf("expected empty orgConfig, got (-want +got):\n%s", diff)
 	}
 
 	if _, _, _, err := ParseTeamConfig("testdata/security_advisories_missing_channel.yaml"); err == nil {
 		t.Error("expected error for missing security-advisories.channel, got nil")
+	}
+
+	if _, _, _, err := ParseTeamConfig("testdata/external_contributors_missing_channel.yaml"); err == nil {
+		t.Error("expected error for missing external-contributors.channel, got nil")
 	}
 }
