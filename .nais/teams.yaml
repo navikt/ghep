@@ -943,6 +943,7 @@ teams:
           pulls:
             onlyBots: true
             ignoreDrafts: true
+            events: ["opened", "ready_for_review"]
       - source: workflows
         channel: "#team-toi-github-failing-workflows"
         config:
@@ -961,4 +962,3 @@ security-advisories:
   channel: "#github-eksterne-bidragsytere"
 external-contributors:
   channel: "#github-eksterne-bidragsytere"
-
