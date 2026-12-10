@@ -926,6 +926,12 @@ teams:
           - ready_for_review
           - opened
   toi:
+    pr-digest:
+      channel: "#team-toi-dev"
+      day: monday
+      time: "11:00"
+      send_empty: true
+      specifyTeamName: true
     sources:
       - source: commits
         channel: "#team-toi-ghep"
