@@ -79,6 +79,8 @@ teams:
     pulls: "team-bømlo-pull-requests"
     issues: "team-sas-issues"
     config:
+      ignoreRepositories:
+        - sykepenger-gjenstaende
       silenceDependabot: "always"
       pulls:
         ignoreBots: true
