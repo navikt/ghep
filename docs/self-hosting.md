@@ -9,16 +9,23 @@ Permissions are optional, but the app will only receive events for the permissio
 If you want to receive PR events, you need to grant the app read-only access to pull requests. 
 The app will not be able to do anything with these permissions, but it needs them to receive the events.
 
-| Permission             | Level     | Why                                                        |
-|------------------------|-----------|------------------------------------------------------------|
-| Metadata               | Read-only | Repository info, rename/public events, default branch info |
-| Contents               | Read-only | Push/commit events                                         |
-| Pull requests          | Read-only | PR events and digest query for open PRs                    |
-| Issues                 | Read-only | Issue events                                               |
-| Actions                | Read-only | workflow_run events                                        |
-| Code scanning alerts   | Read-only | Security alert events                                      |
-| Dependabot alerts      | Read-only | Dependabot alert events                                    |
-| Secret scanning alerts | Read-only | Secret scanning alert events                               |
+| Permission                    | Level     | Why                                                        |
+|-------------------------------|-----------|------------------------------------------------------------|
+| Metadata                      | Read-only | Repository info, rename/public events, default branch info |
+| Contents                      | Read-only | Push/commit events                                         |
+| Pull requests                 | Read-only | PR events and digest query for open PRs                    |
+| Issues                        | Read-only | Issue events                                               |
+| Actions                       | Read-only | workflow_run events                                        |
+| Code scanning alerts          | Read-only | Security alert events                                      |
+| Dependabot alerts             | Read-only | Dependabot alert events                                    |
+| Secret scanning alerts        | Read-only | Secret scanning alert events                               |
+| Repository security advisories | Read-only | Repository advisory events                                 |
+
+Under "Organization permissions" the app also needs:
+
+| Permission | Level     | Why                                                                     |
+|------------|-----------|-------------------------------------------------------------------------|
+| Members    | Read-only | Org membership sync (`member_added`/`member_removed`) and team events   |
 
 ### Webhook
 
@@ -28,8 +35,23 @@ The webhook endpoint will be `https://my-selfhosted-ghep.no/events`.
 Make sure to configure a webhook secret in your GitHub App settings and set `GITHUB_WEBHOOK_SECRET`.
 Ghep will reject any request with an invalid or missing `X-Hub-Signature-256` header.
 
-In addition to the above Github permissions the configured webhook must check of relevant boxes in "Subscribe to events".
-Note that not all of the events are supported by Ghep today.
+In addition to the above Github permissions the configured webhook must check the relevant boxes in "Subscribe to events".
+Ghep supports the following events:
+
+- `push`
+- `issues`
+- `pull_request`
+- `pull_request_review`
+- `release`
+- `workflow_run`
+- `repository`
+- `code_scanning_alert`
+- `dependabot_alert`
+- `secret_scanning_alert`
+- `repository_advisory`
+- `organization`
+- `team`
+
 
 #### Debugging webhooks
 
@@ -42,7 +64,7 @@ You will first need to create a Slack app and install it to your workspace.
 Then you need to use the bot token (starting with `xoxb-`).
 The bot token is used to authenticate the bot when it posts messages to Slack.
 
-Use the [slack-app-manifest.json]() when creating a Slack app.
+Use the [slack-app-manifest.json](slack-app-manifest.json) when creating a Slack app.
 
 The Slack app will need the following permissions in order to work:
 
@@ -57,20 +79,31 @@ The Slack app will need the following permissions in order to work:
 | users:read        | List workspace users                                        |
 | users:read.email  | Read Slack profile emails for GitHub↔Slack user mapping     |
 
-The Slack App will likely fail with error of missing scopes if they are not present:
+The Slack App will likely fail with error of missing scopes if they are not present.
 
 ## Env vars
 
-In addition to the env vars you can read in [the nais yaml](../nais.yaml), you will also need to set the following env vars:
+Required env vars:
 
 | Env var                    | Description                                                                                                                                                |
 |----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | PGURL                      | The connection string to connect to your Postgres database                                                                                                 |
+| GITHUB_ORG                 | The GitHub organization Ghep subscribes to                                                                                                                 |
+| REPOS_CONFIG_FILE_PATH     | Path to your teams configuration file (see the README for the format)                                                                                      |
 | GITHUB_APP_ID              | The ID of your Github app                                                                                                                                  |
 | GITHUB_APP_INSTALLATION_ID | The installation ID of your Github app. You can find this in the URL when you go to your app's installation page. It is the number after `/installations/` |
 | GITHUB_APP_PRIVATE_KEY     | The private key of your Github app, in PEM format.                                                                                                         |
 | GITHUB_WEBHOOK_SECRET      | The webhook secret configured in your GitHub App settings.                                                                                                 |
 | SLACK_TOKEN                | The bot token of your Slack app, starting with `xoxb-`                                                                                                     |
+
+Optional env vars:
+
+| Env var               | Default      | Description                                              |
+|-----------------------|--------------|----------------------------------------------------------|
+| GHEP_SUBSCRIBE_TO_ORG | `false`      | Subscribe to all org repos instead of per-team           |
+| GITHUB_BLOCKLIST_REPOS |             | Comma-separated list of repos to ignore                  |
+| SERVER_ADDR           | `0.0.0.0:8080` | Address the HTTP server listens on                     |
+| API_BASE_PATH         |              | Base path for the webhook endpoint, e.g. `/ghep`         |
 
 
 ## Runtime environment
