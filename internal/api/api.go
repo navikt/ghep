@@ -120,27 +120,6 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Global security advisories have no repository, so they cannot be routed
-	// to a team. They go to the org-wide security advisories channel instead.
-	if event.SecurityAdvisory != nil {
-		if c.SecurityAdvisories == nil {
-			fmt.Fprintf(w, "Security advisories channel is not configured\n")
-			return
-		}
-
-		log := log.With("ghsa", event.SecurityAdvisory.GHSAID, "action", event.Action)
-		if err := c.handleSecurityAdvisory(r.Context(), log, event); err != nil {
-			log.Error("Handling security advisory", "error", err)
-			http.Error(w, "Error handling security advisory", http.StatusInternalServerError)
-			c.metrics.eventsHandledFailedTotal.Inc()
-			return
-		}
-
-		c.metrics.eventsHandledTotal.Inc()
-		fmt.Fprintf(w, "Security advisory event handled for org\n")
-		return
-	}
-
 	isAnExternalContributorEvent, err := c.isAnExternalContributorEvent(r.Context(), event)
 	if err != nil {
 		log.Error("Checking if user is an external contributor", "user", event.Sender.Login, "error", err)
@@ -262,9 +241,8 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// handleSecurityAdvisory routes an advisory that has no owning team (global
-// advisories, or repository advisories for repos no team owns) to the org-wide
-// security advisories channel, using its severity filter.
+// handleSecurityAdvisory routes a repository advisory for a repo no team owns
+// to the org-wide security advisories channel, using its severity filter.
 func (c *Client) handleSecurityAdvisory(ctx context.Context, log *slog.Logger, event github.Event) error {
 	team := github.Team{
 		Name: github.TeamNameSecurityAdvisories,

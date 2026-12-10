@@ -176,8 +176,6 @@ func (h *Handler) handleForSource(ctx context.Context, log *slog.Logger, team gi
 		return handleRenamedEvent(log, source.Channel, event), nil
 	case github.TypeRepositoryPublic:
 		return handlePublicizedEvent(log, source.Channel, event), nil
-	case github.TypeSecurityAdvisory:
-		return h.handleSecurityAdvisoryEvent(ctx, log, team, source, event)
 	case github.TypeRepositoryAdvisory:
 		return h.handleRepositoryAdvisoryEvent(ctx, log, team, source, event)
 	case github.TypeSecretScanningAlert:

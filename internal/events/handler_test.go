@@ -159,8 +159,6 @@ func TestHandleEvent(t *testing.T) {
 				message = slack.CreateCodeScanningAlertMessage(slackChannel, "", event)
 			case github.TypeDependabotAlert:
 				message = slack.CreateDependabotAlertMessage(slackChannel, "", event)
-			case github.TypeSecurityAdvisory:
-				message = slack.CreateSecurityAdvisoryMessage(slackChannel, event)
 			case github.TypeRepositoryAdvisory:
 				message = slack.CreateRepositoryAdvisoryMessage(slackChannel, event)
 			case github.TypeSecretScanningAlert:

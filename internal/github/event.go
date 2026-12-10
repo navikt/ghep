@@ -28,7 +28,6 @@ const (
 	TypeRepositoryRenamed
 	TypeRepositoryPublic
 	TypeRepositoryAdvisory
-	TypeSecurityAdvisory
 	TypeSecretScanningAlert
 	TypeTeam
 	TypeWorkflow
@@ -388,7 +387,6 @@ type Event struct {
 	Team                *TeamEvent          `json:"team"`
 	Member              User                `json:"member"`
 	Membership          Membership          `json:"membership"`
-	SecurityAdvisory    *SecurityAdvisory   `json:"security_advisory"`
 	Workflow            *Workflow           `json:"workflow_run"`
 }
 
@@ -403,8 +401,6 @@ func (e Event) GetEventType() EventType {
 		} else if e.Alert.SecurityAdvisory != nil {
 			return TypeDependabotAlert
 		}
-	} else if e.SecurityAdvisory != nil {
-		return TypeSecurityAdvisory
 	} else if e.RepositoryAdvisory != nil {
 		return TypeRepositoryAdvisory
 	} else if e.Issue != nil {

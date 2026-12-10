@@ -166,7 +166,7 @@ func (t Team) SourcesForType(eventType EventType) []Source {
 		sourceType = "workflows"
 	case TypeRelease:
 		sourceType = "releases"
-	case TypeCodeScanningAlert, TypeDependabotAlert, TypeSecretScanningAlert, TypeSecurityAdvisory, TypeRepositoryAdvisory:
+	case TypeCodeScanningAlert, TypeDependabotAlert, TypeSecretScanningAlert, TypeRepositoryAdvisory:
 		sourceType = "security"
 	default:
 		return nil
