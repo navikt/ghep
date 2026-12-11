@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/navikt/ghep/internal/events"
@@ -54,7 +55,7 @@ func advisoryTestClient(t *testing.T, pool pgxmock.PgxPoolIface, slackClient *mo
 func TestRepositoryAdvisoryRouting(t *testing.T) {
 	securityAdvisories := &github.SecurityAdvisoriesConfig{Channel: "#org-security"}
 
-	t.Run("advisory goes to the owning team", func(t *testing.T) {
+	t.Run("advisory goes to the owning team and the org channel", func(t *testing.T) {
 		pool, err := pgxmock.NewPool()
 		if err != nil {
 			t.Fatal(err)
@@ -67,6 +68,36 @@ func TestRepositoryAdvisoryRouting(t *testing.T) {
 
 		slackClient := &mock.Slack{}
 		client := advisoryTestClient(t, pool, slackClient, securityAdvisories)
+
+		recorder := httptest.NewRecorder()
+		client.eventsPostHandler(recorder, signedEventRequest(t, "repository-advisory-published-1.json"))
+
+		if recorder.Code != http.StatusOK {
+			t.Errorf("expected 200, got %d: %s", recorder.Code, recorder.Body)
+		}
+		expected := []string{"#nada-security", "#org-security"}
+		if !slices.Equal(slackClient.Channels, expected) {
+			t.Errorf("expected messages to %v, got %v", expected, slackClient.Channels)
+		}
+
+		if err := pool.ExpectationsWereMet(); err != nil {
+			t.Errorf("unfulfilled expectations: %s", err)
+		}
+	})
+
+	t.Run("org channel mirror respects its own severity filter", func(t *testing.T) {
+		pool, err := pgxmock.NewPool()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pool.Close()
+
+		pool.ExpectQuery("SELECT t.slug").
+			WithArgs("ghep").
+			WillReturnRows(pgxmock.NewRows([]string{"slug"}).AddRow("nada"))
+
+		slackClient := &mock.Slack{}
+		client := advisoryTestClient(t, pool, slackClient, &github.SecurityAdvisoriesConfig{Channel: "#org-security", SeverityFilter: "critical"})
 
 		recorder := httptest.NewRecorder()
 		client.eventsPostHandler(recorder, signedEventRequest(t, "repository-advisory-published-1.json"))

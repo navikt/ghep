@@ -229,6 +229,14 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Advisories are also mirrored to the org-wide channel
+	if event.RepositoryAdvisory != nil && c.SecurityAdvisories != nil {
+		log := log.With("repository_ghsa", event.RepositoryAdvisory.GHSAID)
+		if err := c.handleSecurityAdvisory(r.Context(), log, event); err != nil {
+			log.Error("Mirroring repository advisory to security advisories channel", "error", err)
+		}
+	}
+
 	c.metrics.eventsHandledTotal.Inc()
 	if len(teams) > 1 {
 		escaped := make([]string, len(teams))
@@ -241,8 +249,8 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// handleSecurityAdvisory routes a repository advisory for a repo no team owns
-// to the org-wide security advisories channel, using its severity filter.
+// handleSecurityAdvisory routes a repository advisory to the org-wide
+// security advisories channel, using its severity filter.
 func (c *Client) handleSecurityAdvisory(ctx context.Context, log *slog.Logger, event github.Event) error {
 	team := github.Team{
 		Name: github.TeamNameSecurityAdvisories,

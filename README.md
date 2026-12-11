@@ -266,7 +266,7 @@ teams:
 ### Sikkerhetsadvarsler for hele organisasjonen (security-advisories)
 
 Repository-advarsler (`github.com/navikt/repo/security/advisories`) rutes til teamet som eier repoet, med teamets egen `severityFilter`.
-Er det ingen eier for et repo blir advarselen sendt til en felles kanal:
+Alle advarsler speiles i tillegg til en felles kanal for hele organisasjonen:
 
 ``` yaml
 security-advisories:
@@ -274,8 +274,8 @@ security-advisories:
   severity_filter: high  # valgfri
 ```
 
-- `channel` - Slack-kanalen repository-advarsler uten en eier skal sendes til
-- `severity_filter` - Filtrer ut advarsler under angitt alvorlighetsgrad (`low`, `medium`, `high`, `critical`)
+- `channel` - Slack-kanalen alle repository-advarsler speiles til, også de som allerede er sendt til et team
+- `severity_filter` - Filtrer ut advarsler under angitt alvorlighetsgrad (`low`, `medium`, `high`, `critical`), uavhengig av teamets filter
 
 For repository-advarsler sendes `published` og `reported` (private sårbarhetsrapporteringer).
 Advarsler som mangler alvorlighetsgrad behandles som `high`, og blir derfor aldri filtrert bort.
