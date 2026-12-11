@@ -183,6 +183,8 @@ external-contributors:
   channel: "#github-eksterne-bidragsytere"
 ```
 
+Kanalen får også en melding hver gang en ekstern bidragsyter blir lagt til på et repository, slik at dere kan følge med på hvem som får tilgang.
+
 #### Source configuration
 
 Dette er konfigurasjon som settes per source:

@@ -145,6 +145,37 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if eventType == "member" {
+		if event.Action != "added" || c.ExternalContributorsChannel == "" || event.Member.Login == "" || event.Repository == nil || event.Member.IsBot() {
+			fmt.Fprint(w, "Member event ignored\n")
+			return
+		}
+
+		log := log.With("user", event.Member.Login, "repository", event.GetRepositoryName(), "triggered_by", event.Sender.Login)
+
+		exists, err := c.db.ExistsUser(r.Context(), event.Member.Login)
+		if err != nil {
+			log.Error("Checking if user exists", "error", err)
+			http.Error(w, fmt.Sprintf("Error checking if user exists: %s", err.Error()), http.StatusInternalServerError)
+			c.metrics.eventsHandledFailedTotal.Inc()
+			return
+		}
+
+		if !exists {
+			log.Info("Outside collaborator added to repository")
+			if err := c.events.HandleOutsideCollaboratorAdded(log, c.ExternalContributorsChannel, event); err != nil {
+				log.Error("Handling outside collaborator added", "error", err)
+				http.Error(w, "Error handling outside collaborator added", http.StatusInternalServerError)
+				c.metrics.eventsHandledFailedTotal.Inc()
+				return
+			}
+		}
+
+		c.metrics.eventsHandledTotal.Inc()
+		fmt.Fprint(w, "Member event handled\n")
+		return
+	}
+
 	isAnExternalContributorEvent, err := c.isAnExternalContributorEvent(r.Context(), event)
 	if err != nil {
 		log.Error("Checking if user is an external contributor", "user", event.Sender.Login, "error", err)

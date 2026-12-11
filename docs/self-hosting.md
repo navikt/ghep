@@ -9,23 +9,23 @@ Permissions are optional, but the app will only receive events for the permissio
 If you want to receive PR events, you need to grant the app read-only access to pull requests. 
 The app will not be able to do anything with these permissions, but it needs them to receive the events.
 
-| Permission                    | Level     | Why                                                        |
-|-------------------------------|-----------|------------------------------------------------------------|
-| Metadata                      | Read-only | Repository info, rename/public events, default branch info |
-| Contents                      | Read-only | Push/commit events                                         |
-| Pull requests                 | Read-only | PR events and digest query for open PRs                    |
-| Issues                        | Read-only | Issue events                                               |
-| Actions                       | Read-only | workflow_run events                                        |
-| Code scanning alerts          | Read-only | Security alert events                                      |
-| Dependabot alerts             | Read-only | Dependabot alert events                                    |
-| Secret scanning alerts        | Read-only | Secret scanning alert events                               |
+| Permission                     | Level     | Why                                                        |
+|--------------------------------|-----------|------------------------------------------------------------|
+| Metadata                       | Read-only | Repository info, rename/public events, default branch info |
+| Contents                       | Read-only | Push/commit events                                         |
+| Pull requests                  | Read-only | PR events and digest query for open PRs                    |
+| Issues                         | Read-only | Issue events                                               |
+| Actions                        | Read-only | workflow_run events                                        |
+| Code scanning alerts           | Read-only | Security alert events                                      |
+| Dependabot alerts              | Read-only | Dependabot alert events                                    |
+| Secret scanning alerts         | Read-only | Secret scanning alert events                               |
 | Repository security advisories | Read-only | Repository advisory events                                 |
 
 Under "Organization permissions" the app also needs:
 
-| Permission | Level     | Why                                                                     |
-|------------|-----------|-------------------------------------------------------------------------|
-| Members    | Read-only | Org membership sync (`member_added`/`member_removed`) and team events   |
+| Permission | Level     | Why                                                                             |
+|------------|-----------|---------------------------------------------------------------------------------|
+| Members    | Read-only | Org membership sync, team events, and repository collaborator (`member`) events |
 
 ### Webhook
 
@@ -51,6 +51,7 @@ Ghep supports the following events:
 - `repository_advisory`
 - `organization`
 - `team`
+- `member`
 
 
 #### Debugging webhooks
