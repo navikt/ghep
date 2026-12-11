@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/navikt/ghep/internal/events"
 	"github.com/navikt/ghep/internal/github"
 	"github.com/navikt/ghep/internal/sql/gensql"
@@ -55,6 +56,8 @@ func (c *Client) Run(base, addr string) error {
 	mux.HandleFunc(fmt.Sprintf("POST %s/events", base), c.eventsPostHandler)
 	mux.HandleFunc("GET /internal/health", c.healthGetHandler)
 	mux.Handle("GET /internal/metrics", promhttp.Handler())
+	mux.HandleFunc("GET /internal/deliveries", c.deliveriesGetHandler)
+	mux.HandleFunc("GET /internal/deliveries/{id}", c.deliveryGetHandler)
 	mux.HandleFunc("GET /internal/", c.frontendGetHandler)
 
 	srv := &http.Server{
@@ -89,11 +92,33 @@ func (c *Client) eventsPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if deliveryID != "" {
+		if err := c.db.CreateDelivery(r.Context(), gensql.CreateDeliveryParams{
+			DeliveryID: deliveryID,
+			EventType:  eventType,
+			Payload:    body,
+		}); err != nil {
+			log.Error("Storing delivery", "error", err)
+		}
+	}
+
 	event, err := github.CreateEvent(body)
 	if err != nil {
 		log.Error("Creating event", "error", err)
 		http.Error(w, fmt.Sprintf("error creating event: %s", err.Error()), http.StatusInternalServerError)
 		return
+	}
+
+	// If we parsed the event, enrich it with more detailed data, so NULL metadata means the delivery never parsed.
+	if deliveryID != "" {
+		if err := c.db.EnrichDelivery(r.Context(), gensql.EnrichDeliveryParams{
+			DeliveryID: deliveryID,
+			Action:     pgtype.Text{String: event.Action, Valid: true},
+			Repository: pgtype.Text{String: event.GetRepositoryName(), Valid: true},
+			Sender:     pgtype.Text{String: event.Sender.Login, Valid: true},
+		}); err != nil {
+			log.Error("Enriching delivery", "error", err)
+		}
 	}
 
 	if slices.Contains([]string{"member_added", "member_removed"}, event.Action) {

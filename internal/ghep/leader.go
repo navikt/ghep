@@ -72,6 +72,7 @@ func RunLeaderSchedulers(
 			go RunPersonalDigestScheduler(schedulerCtx, log.With("subsystem", "digest-personal"), db, slackClient, personalDigestUsers)
 			go RunPullRequestDigestScheduler(schedulerCtx, log.With("subsystem", "digest-pull-request"), db, teamConfig, githubClient, slackClient)
 			go RunSecurityDigestScheduler(schedulerCtx, log.With("subsystem", "digest-security"), db, teamConfig, githubClient, slackClient)
+			go RunDeliveryCleanupScheduler(schedulerCtx, log.With("subsystem", "delivery-cleanup"), db)
 		} else if !leader && cancelSchedulers != nil {
 			log.Info("Lost leadership, stopping digest schedulers")
 			cancelSchedulers()

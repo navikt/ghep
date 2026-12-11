@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The inner sanctuary</title>
+</head>
+<body>
+    <h1>Teams with repositories!</h1>
+    {{- range . }}
+        <h2 id="{{ .Name }}"><a href="https://github.com/orgs/navikt/teams/{{ .Name }}/repositories">{{ .Name }}</a>:</h2>
+        <ul>
+            {{ range .Repositories }}
+                <li>{{ . }}</li>
+            {{ end }}
+        </ul>
+    {{- end }}
+</body>
+</html>

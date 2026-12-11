@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Deliveries</title>
+</head>
+<body>
+    <h1>Deliveries</h1>
+    <form method="get" action="/internal/deliveries">
+        <select name="event_type">
+            <option value="">all types</option>
+            {{- range .EventTypes }}
+                <option value="{{ . }}" {{ if eq . $.Filter.EventType }}selected{{ end }}>{{ . }}</option>
+            {{- end }}
+        </select>
+        <input name="action" placeholder="action" value="{{ .Filter.Action }}">
+        <input name="repository" placeholder="repository" value="{{ .Filter.Repository }}">
+        <input name="sender" placeholder="sender" value="{{ .Filter.Sender }}">
+        <button type="submit">Filter</button>
+    </form>
+    <table border="1" cellpadding="4" cellspacing="0">
+        <tr><th>Received</th><th>Type</th><th>Action</th><th>Repository</th><th>Sender</th><th></th></tr>
+        {{- range .Deliveries }}
+            <tr>
+                <td>{{ .ReceivedAt }}</td>
+                <td>{{ .EventType }}</td>
+                <td>{{ .Action }}</td>
+                <td>{{ .Repository }}</td>
+                <td>{{ .Sender }}</td>
+                <td><a href="/internal/deliveries/{{ .DeliveryID }}">view</a></td>
+            </tr>
+        {{- end }}
+    </table>
+    {{ if .PrevURL }}<a href="/internal/deliveries?{{ .PrevURL }}">previous</a>{{ end }}
+    {{ if .NextURL }}<a href="/internal/deliveries?{{ .NextURL }}">next</a>{{ end }}
+</body>
+</html>
