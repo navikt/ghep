@@ -56,10 +56,11 @@ func TestFrontendHandlersRender(t *testing.T) {
 	})
 
 	t.Run("delivery detail", func(t *testing.T) {
-		mock.ExpectQuery("jsonb_pretty").
+		payload := `{"ref":"refs/heads/main"}`
+
+		mock.ExpectQuery("SELECT payload").
 			WithArgs("uuid-1").
-			WillReturnRows(pgxmock.NewRows([]string{"delivery_id", "event_type", "action", "repository", "sender", "received_at", "payload"}).
-				AddRow("uuid-1", "push", "opened", "ghep", "kyrre", time.Now(), "{}"))
+			WillReturnRows(pgxmock.NewRows([]string{"payload"}).AddRow(payload))
 
 		req := httptest.NewRequest(http.MethodGet, "/internal/deliveries/uuid-1", nil)
 		req.SetPathValue("id", "uuid-1")
@@ -69,6 +70,14 @@ func TestFrontendHandlersRender(t *testing.T) {
 
 		if recorder.Code != http.StatusOK {
 			t.Errorf("expected status 200, got %d", recorder.Code)
+		}
+
+		if ct := recorder.Header().Get("Content-Type"); ct != "application/json" {
+			t.Errorf("expected Content-Type application/json, got %q", ct)
+		}
+
+		if recorder.Body.String() != payload {
+			t.Errorf("expected body %q, got %q", payload, recorder.Body.String())
 		}
 	})
 

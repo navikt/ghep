@@ -63,34 +63,16 @@ func (q *Queries) EnrichDelivery(ctx context.Context, arg EnrichDeliveryParams) 
 }
 
 const GetDelivery = `-- name: GetDelivery :one
-SELECT delivery_id, event_type, action, repository, sender, received_at, jsonb_pretty(payload) AS payload
+SELECT payload
 FROM deliveries
 WHERE delivery_id = $1
 `
 
-type GetDeliveryRow struct {
-	DeliveryID string
-	EventType  string
-	Action     pgtype.Text
-	Repository pgtype.Text
-	Sender     pgtype.Text
-	ReceivedAt pgtype.Timestamptz
-	Payload    string
-}
-
-func (q *Queries) GetDelivery(ctx context.Context, deliveryID string) (GetDeliveryRow, error) {
+func (q *Queries) GetDelivery(ctx context.Context, deliveryID string) ([]byte, error) {
 	row := q.db.QueryRow(ctx, GetDelivery, deliveryID)
-	var i GetDeliveryRow
-	err := row.Scan(
-		&i.DeliveryID,
-		&i.EventType,
-		&i.Action,
-		&i.Repository,
-		&i.Sender,
-		&i.ReceivedAt,
-		&i.Payload,
-	)
-	return i, err
+	var payload []byte
+	err := row.Scan(&payload)
+	return payload, err
 }
 
 const ListDeliveries = `-- name: ListDeliveries :many

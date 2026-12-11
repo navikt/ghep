@@ -8,7 +8,7 @@ SET action = $2, repository = $3, sender = $4
 WHERE delivery_id = $1;
 
 -- name: GetDelivery :one
-SELECT delivery_id, event_type, action, repository, sender, received_at, jsonb_pretty(payload) AS payload
+SELECT payload
 FROM deliveries
 WHERE delivery_id = $1;
 

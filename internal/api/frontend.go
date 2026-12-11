@@ -180,7 +180,7 @@ func (c *Client) deliveriesGetHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *Client) deliveryGetHandler(w http.ResponseWriter, r *http.Request) {
-	delivery, err := c.db.GetDelivery(r.Context(), r.PathValue("id"))
+	payload, err := c.db.GetDelivery(r.Context(), r.PathValue("id"))
 	if errors.Is(err, pgx.ErrNoRows) {
 		http.NotFound(w, r)
 		return
@@ -191,25 +191,9 @@ func (c *Client) deliveryGetHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	page := struct {
-		DeliveryID string
-		EventType  string
-		Action     string
-		Repository string
-		Sender     string
-		ReceivedAt string
-		Payload    string
-	}{
-		DeliveryID: delivery.DeliveryID,
-		EventType:  delivery.EventType,
-		Action:     delivery.Action.String,
-		Repository: delivery.Repository.String,
-		Sender:     delivery.Sender.String,
-		ReceivedAt: delivery.ReceivedAt.Time.In(osloLoc).Format("2006-01-02 15:04:05"),
-		Payload:    delivery.Payload,
-	}
-
-	if err := pageTemplates.ExecuteTemplate(w, "delivery.html", page); err != nil {
-		c.log.Error("Creating delivery page from template", "error", err)
+	w.Header().Set("Content-Type", "application/json")
+	// #nosec G705 -- payload is served as application/json, never interpreted as HTML
+	if _, err := w.Write(payload); err != nil {
+		c.log.Error("Writing delivery payload", "error", err)
 	}
 }
