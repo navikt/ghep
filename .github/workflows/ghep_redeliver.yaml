@@ -21,7 +21,7 @@ jobs:
           client-id: "${{ secrets.GHEP_REDELIVERY_APP_CLIENT_ID }}"
           private-key: "${{ secrets.GHEP_REDELIVERY_PRIVATE_KEY }}"
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # ratchet:actions/setup-node@v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # ratchet:actions/setup-node@v6
         with:
           node-version: "22.x"
 
