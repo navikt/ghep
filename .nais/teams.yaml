@@ -80,7 +80,7 @@ teams:
     issues: "team-sas-issues"
     config:
       ignoreRepositories:
-        - sykepenger-gjenstaende
+        - sp-gjenstaende
       silenceDependabot: "always"
       pulls:
         ignoreBots: true
