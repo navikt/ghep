@@ -12,10 +12,14 @@ func CreateRepositoryAdvisoryMessage(channel string, event github.Event) *Messag
 		advisoryURL = fmt.Sprintf("%s/security/advisories/%s", event.Repository.URL, event.RepositoryAdvisory.GHSAID)
 	}
 
-	text := fmt.Sprintf("A <%s|security advisory> was just %s for %s.", advisoryURL, event.Action, event.Repository.ToSlack())
 	if event.Action == "reported" {
-		text = fmt.Sprintf("A <%s|private vulnerability report> was just submitted for %s.", advisoryURL, event.Repository.ToSlack())
+		return &Message{
+			Channel: channel,
+			Text:    fmt.Sprintf("A <%s|private vulnerability report> was just submitted for %s.", advisoryURL, event.Repository.ToSlack()),
+		}
 	}
+
+	text := fmt.Sprintf("A <%s|security advisory> was just %s for %s.", advisoryURL, event.Action, event.Repository.ToSlack())
 
 	attachments := []Attachment{
 		{
