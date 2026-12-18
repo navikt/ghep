@@ -30,7 +30,7 @@ func Run(ctx context.Context, log *slog.Logger, db *gensql.Queries, teamConfig m
 	log.Info("Teams using Ghep", "teams", strings.Join(teams, ", "))
 
 	log.Info("Ensuring Slack channels")
-	if err := slackAPI.EnsureChannels(teamConfig); err != nil {
+	if err := slackAPI.EnsureChannels(teamConfig, &orgConfig); err != nil {
 		return fmt.Errorf("ensuring Slack channels: %w", err)
 	}
 

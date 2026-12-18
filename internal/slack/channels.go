@@ -5,13 +5,17 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
 	"github.com/navikt/ghep/internal/github"
 )
 
-func (c Client) EnsureChannels(teams map[string]github.Team) error {
+// C = public channel, G = private channel. DMs (D) are not valid config targets.
+var channelIDPattern = regexp.MustCompile(`^[CG][A-Z0-9]{8,}$`)
+
+func (c Client) EnsureChannels(teams map[string]github.Team, orgConfig *github.OrgConfig) error {
 	joinedChannels, err := c.listJoinedChannels()
 	if err != nil {
 		return err
@@ -19,26 +23,48 @@ func (c Client) EnsureChannels(teams map[string]github.Team) error {
 
 	for name, team := range teams {
 		for i := range team.Sources {
-			team.Sources[i].Channel = c.findChannelIDByName(team.Sources[i].Channel, joinedChannels)
+			team.Sources[i].Channel = c.resolveChannelID(team.Sources[i].Channel, joinedChannels)
 		}
-		team.Config.ExternalContributorsChannel = c.findChannelIDByName(team.Config.ExternalContributorsChannel, joinedChannels)
+
+		team.Config.ExternalContributorsChannel = c.resolveChannelID(team.Config.ExternalContributorsChannel, joinedChannels)
+
+		if team.PullRequestDigest != nil {
+			team.PullRequestDigest.Channel = c.resolveChannelID(team.PullRequestDigest.Channel, joinedChannels)
+		}
+
+		if team.SecurityDigest != nil {
+			team.SecurityDigest.Channel = c.resolveChannelID(team.SecurityDigest.Channel, joinedChannels)
+		}
+
 		teams[name] = team
+	}
+
+	orgConfig.ExternalContributorsChannel = c.resolveChannelID(orgConfig.ExternalContributorsChannel, joinedChannels)
+
+	if orgConfig.SecurityAdvisories != nil {
+		orgConfig.SecurityAdvisories.Channel = c.resolveChannelID(orgConfig.SecurityAdvisories.Channel, joinedChannels)
 	}
 
 	return nil
 }
 
-func (c Client) findChannelIDByName(channel string, joinedChannels map[string]string) string {
-	if channel != "" {
-		channel = strings.TrimPrefix(channel, "#")
-		id, joined := joinedChannels[channel]
-		if joined {
-			return id
-		}
-
-		c.log.Warn("Channel not joined", "channel", channel)
+func (c Client) resolveChannelID(channel string, joinedChannels map[string]string) string {
+	if channel == "" {
+		return channel
 	}
 
+	channel = strings.TrimPrefix(channel, "#")
+
+	if channelIDPattern.MatchString(channel) {
+		return channel
+	}
+
+	id, joined := joinedChannels[channel]
+	if joined {
+		return id
+	}
+
+	c.log.Warn("Channel not joined", "channel", channel)
 	return channel
 }
 

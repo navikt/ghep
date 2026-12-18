@@ -46,7 +46,7 @@ func (s *Slack) EnsureUpdatedMessages(t *testing.T, eventType github.EventType, 
 	}
 }
 
-func (s *Slack) EnsureChannels(teams map[string]github.Team) error {
+func (s *Slack) EnsureChannels(teams map[string]github.Team, orgConfig *github.OrgConfig) error {
 	panic("unimplemented EnsureChannels")
 }
 

@@ -119,7 +119,7 @@ type UserResponse struct {
 }
 
 type Slacker interface {
-	EnsureChannels(teams map[string]github.Team) error
+	EnsureChannels(teams map[string]github.Team, orgConfig *github.OrgConfig) error
 	GetReactions(channel, timestamp string) ([]string, error)
 	JoinChannel(channel string) error
 	PostMessage(payload []byte) (MessageResponse, error)

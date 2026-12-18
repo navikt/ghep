@@ -85,6 +85,11 @@ teams:
 
 PS: Hvis kanalene dine er private må du selv invitere @ghep inn i hver kanal.
 
+Alle kanalfelter (`commits`, `sources[].channel`, `pr-digest.channel`, osv.) godtar tre former: `#kanalnavn`, `kanalnavn`, og kanal-ID (`C06HK9752KA`).
+Kanal-ID anbefales for private kanaler, siden navneoppslag bare fungerer for kanaler @ghep allerede har blitt med i.
+Hvis du bruker kanal-ID så slipper du også å huske å oppdatere Ghep hvis dere endrer navn på en kanal.
+Du finner kanal-IDen ved å trykke på navnet til kanalen, og så nederst i kanalens "Om/About" i Slack.
+
 ### Sources
 
 Du kan også bruke `sources` for å sende samme hendelsestype til flere kanaler med forskjellig konfigurasjon.
