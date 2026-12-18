@@ -73,11 +73,11 @@ teams:
     config:
       externalContributorsChannel: "#flex-ghep-extern-contrib"
   team-sas:
-    commits: "#team-sas-commits"
-    workflows: "#team-bømlo-workflow"
-    security: "#team-sas-commits"
-    pulls: "team-bømlo-pull-requests"
-    issues: "team-sas-issues"
+    commits: "CESSM5V1R" # team-sas-commits
+    security: "CESSM5V1R" # team-sas-commits
+    workflows: "C07H5JP1F3J" # team-sas-workflow
+    pulls: "C095WAV3R2N" # team-sas-pr
+    issues: "C0CGT326QD8" # team-sas-issues
     config:
       ignoreRepositories:
         - sp-gjenstaende
