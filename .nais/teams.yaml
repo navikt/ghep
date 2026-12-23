@@ -928,6 +928,9 @@ teams:
           - ready_for_review
           - opened
   toi:
+    config:
+      ignoreRepositories:
+        - pam-ontologi
     pr-digest:
       channel: "#team-toi-dev"
       day: monday
